@@ -5,6 +5,7 @@
 #include <notification/notification_messages.h>
 #include <gui/elements.h>
 #include "../helpers/subghz_frequency_analyzer_worker.h"
+#include "../helpers/subghz_frequency_info.h"
 
 #include <assets_icons.h>
 #include <float_tools.h>
@@ -156,12 +157,12 @@ static void subghz_frequency_analyzer_history_frequency_draw(
 void subghz_frequency_analyzer_draw(Canvas* canvas, SubGhzFrequencyAnalyzerModel* model) {
     char buffer[64] = {0};
 
-    // Title
+    // Frequency info
     canvas_set_color(canvas, ColorBlack);
     canvas_set_font(canvas, FontSecondary);
 
     //canvas_draw_str(canvas, 0, 7, model->is_ext_radio ? "Ext" : "Int");
-    canvas_draw_str(canvas, 20, 7, "Frequency Analyzer");
+    subghz_frequency_info_draw(canvas, model->frequency, model->history_frequency, MAX_HISTORY, model->show_frame && model->max_index > 0, model->selected_index);
 
     // RSSI
     canvas_draw_str(canvas, 33, 62, "RSSI");
@@ -180,14 +181,14 @@ void subghz_frequency_analyzer_draw(Canvas* canvas, SubGhzFrequencyAnalyzerModel
         model->frequency / 1000000 % 1000,
         model->frequency / 1000 % 1000);
     if(model->signal) {
-        canvas_draw_box(canvas, 4, 10, 121, 19);
+        canvas_draw_box(canvas, 0, 0, 117, 18);
         canvas_set_color(canvas, ColorWhite);
     } else {
         canvas_set_color(canvas, ColorBlack);
     }
 
-    canvas_draw_str(canvas, 8, 26, buffer);
-    canvas_draw_icon(canvas, 96, 15, &I_MHz_25x11);
+    canvas_draw_str(canvas, 4, 16, buffer);
+    canvas_draw_icon(canvas, 89, 5, &I_MHz_25x11);
 
     canvas_set_color(canvas, ColorBlack);
     canvas_set_font(canvas, FontSecondary);
