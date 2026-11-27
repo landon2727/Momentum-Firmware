@@ -1,6 +1,12 @@
 #include "subghz_frequency_info.h"
 
 #include <stddef.h>
+#include <stdio.h>
+#include <string.h>
+
+#define INFO_Y         27 // Baseline of the info line under the big frequency
+#define INFO_MAX_WIDTH 124
+#define INFO_MAX_LEN   40
 
 typedef struct {
     uint32_t min_khz; // inclusive
@@ -72,4 +78,43 @@ const char* subghz_frequency_info_get(uint32_t frequency) {
     }
 
     return "Uncommon frequency";
+}
+
+void subghz_frequency_info_draw(
+    Canvas* canvas,
+    uint32_t frequency,
+    const uint32_t* history,
+    uint8_t history_size,
+    bool use_selected,
+    uint8_t selected) {
+    if(!frequency && history && history_size > 0) {
+        if(use_selected && selected < history_size && history[selected]) {
+            frequency = history[selected];
+        } else {
+            frequency = history[0];
+        }
+    }
+
+    const char* info = subghz_frequency_info_get(frequency);
+    if(info[0] == '\0') {
+        return;
+    }
+
+    char line[INFO_MAX_LEN + 4] = {0};
+    snprintf(line, INFO_MAX_LEN + 1, "%s", info);
+
+    canvas_set_font(canvas, FontSecondary);
+    if(canvas_string_width(canvas, line) > INFO_MAX_WIDTH) {
+        // Stock font always fits; custom asset pack fonts may not: cut and add ".."
+        size_t len = strlen(line);
+        while(len > 0) {
+            len--;
+            line[len] = '.';
+            line[len + 1] = '.';
+            line[len + 2] = '\0';
+            if(canvas_string_width(canvas, line) <= INFO_MAX_WIDTH) break;
+        }
+    }
+
+    canvas_draw_str_aligned(canvas, 64, INFO_Y, AlignCenter, AlignBottom, line);
 }
